@@ -1,0 +1,159 @@
+import random
+
+# Частина 1: Базовий клас Hero
+class Hero:
+    def __init__(self, name, attack_power, defense):
+        """Конструктор базового класу [cite: 13]"""
+        self.name = name  # [cite: 7]
+        self.health = 100  # [cite: 8]
+        self.max_health = 100  # [cite: 9]
+        self.attack_power = attack_power  # [cite: 10]
+        self.defense = defense  # [cite: 11]
+
+    def attack(self):
+        """Повертає значення атаки героя [cite: 14]"""
+        return self.attack_power
+
+    def take_damage(self, damage):
+        """Метод для отримання пошкоджень [cite: 67]"""
+        actual_damage = max(0, damage - self.defense // 2)
+        self.health -= actual_damage
+        print(f"{self.name} отримав {actual_damage} пошкодження. Залишилось здоров'я: {self.health}")
+        return self.health
+
+    def is_alive(self):
+        """Перевірка чи живий герой [cite: 15]"""
+        return self.health > 0
+
+    def __str__(self):
+        """Базова інформація про героя [cite: 37]"""
+        return f"Герой: {self.name} | HP: {self.health}/{self.max_health} | ATK: {self.attack_power} | DEF: {self.defense}"
+
+# Частина 2: Спеціалізовані класи героїв
+class Warrior(Hero):
+    def __init__(self, name):
+        # Воїни мають більше здоров'я та захисту [cite: 28, 75]
+        super().__init__(name, attack_power=15, defense=10) [cite: 26]
+        self.rage = 0  # Унікальний атрибут: лють [cite: 22]
+
+    def attack(self):
+        """Накопичує лють під час атаки [cite: 31]"""
+        self.rage = min(100, self.rage + 10)
+        return super().attack() [cite: 29]
+
+    def rage_attack(self):
+        """Потужна атака, якщо є достатньо люті [cite: 33]"""
+        if self.rage >= 50:
+            damage = self.attack_power * 2
+            self.rage -= 50
+            return f"{self.name} використовує 'Удар Люті' і завдає {damage} шкоди!"
+        return f"{self.name} недостатньо люті ({self.rage}/50)"
+
+    def __str__(self):
+        return super().__str__() + f" | Rage: {self.rage}" [cite: 36, 38]
+
+class Mage(Hero):
+    def __init__(self, name):
+        # Маги мають високу атаку, але мало здоров'я [cite: 28, 75]
+        super().__init__(name, attack_power=25, defense=5) [cite: 26]
+        self.mana = 100  # Унікальний атрибут: мана [cite: 23]
+
+    def attack(self):
+        """Маг витрачає ману на базову атаку [cite: 31]"""
+        if self.mana >= 5:
+            self.mana -= 5
+            return super().attack()
+        return 0  # Без мани атака неможлива [cite: 76]
+
+    def cast_spell(self, spell_cost=20):
+        """Магічна атака, яка витрачає ману [cite: 34]"""
+        if self.mana >= spell_cost:
+            self.mana -= spell_cost
+            damage = self.attack_power * 1.5
+            return f"{self.name} чаклує Вогняну Кулю на {damage} шкоди!"
+        return f"{self.name} не має достатньо мани!"
+
+    def __str__(self):
+        return super().__str__() + f" | Mana: {self.mana}" [cite: 36, 38]
+
+class Archer(Hero):
+    def __init__(self, name):
+        super().__init__(name, attack_power=20, defense=7) [cite: 26]
+        self.arrows = 15  # Унікальний атрибут: стріли [cite: 24]
+
+    def attack(self):
+        """Лучник витрачає стріли [cite: 31]"""
+        if self.arrows > 0:
+            self.arrows -= 1
+            return super().attack()
+        return 0  # Стріли закінчилися [cite: 76]
+
+    def precise_shot(self):
+        """Точний постріл з подвійною шкодою [cite: 35]"""
+        if self.arrows >= 2:
+            self.arrows -= 2
+            damage = self.attack_power * 2
+            return f"{self.name} робить точний постріл на {damage} шкоди!"
+        return f"{self.name} не вистачає стріл!"
+
+    def __str__(self):
+        return super().__str__() + f" | Arrows: {self.arrows}" [cite: 36, 38]
+
+# Частина 3: Особливий підклас (3 рівень ієрархії)
+class Paladin(Warrior): # [cite: 43, 71]
+    def __init__(self, name):
+        super().__init__(name) [cite: 48]
+        self.holy_power = 50  # Унікальний атрибут [cite: 47]
+        self.health = 120  # Підвищене здоров'я для елітного класу
+        self.max_health = 120
+
+    def heal(self):
+        """Унікальний метод: лікування [cite: 49]"""
+        if self.holy_power >= 20:
+            heal_amount = 30
+            self.health = min(self.max_health, self.health + heal_amount)
+            self.holy_power -= 20
+            return f"{self.name} використовує Святе Світло і лікується на {heal_amount} HP!"
+        return f"{self.name} недостатньо святої сили!"
+
+    def attack(self):
+        """Розширення функціоналу: атака також відновлює святу силу [cite: 50]"""
+        base_attack = super().attack() # Використання логіки Warrior [cite: 72]
+        self.holy_power = min(100, self.holy_power + 5)
+        return base_attack
+
+# Частина 4: Демонстрація роботи [cite: 51]
+if __name__ == "__main__":
+    # 1. Створення героїв [cite: 53-57]
+    warrior = Warrior("Торін")
+    mage = Mage("Гендальф")
+    archer = Archer("Леголас")
+    paladin = Paladin("Артас")
+
+    # 2. Виведення інформації про героїв [cite: 58]
+    print("--- Створення героїв ---")
+    print(warrior)
+    print(mage)
+    print(archer)
+    print(paladin)
+
+    # 3. Демонстрація унікальних здібностей [cite: 60]
+    print(f"\n--- Атаки ---")
+    print(f"{warrior.name} атакує. Шкода: {warrior.attack()}")
+    print(f"{mage.name} атакує. Шкода: {mage.attack()}")
+    print(f"{archer.name} атакує. Шкода: {archer.attack()}")
+
+    print(f"\n--- Спеціальні здібності ---") [cite: 64]
+    print(warrior.rage_attack())  # Ще мало люті
+    print(mage.cast_spell())      # Використання магії
+    print(archer.precise_shot())  # Подвійна шкода
+    print(paladin.heal())         # Лікування паладина [cite: 65]
+
+    # 4. Демонстрація отримання пошкоджень [cite: 66]
+    print(f"\n--- Бій ---")
+    warrior.take_damage(40) [cite: 67]
+    paladin.take_damage(50)
+    
+    print(f"\nСтан після бою:")
+    print(warrior)
+    print(paladin)
